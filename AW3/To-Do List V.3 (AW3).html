@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TO DO LIST</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap');
+        body {
+            font-family: 'Kanit', sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-out {
+            animation: slideOut 0.3s ease-out forwards;
+        }
+        @keyframes slideOut {
+            to { opacity: 0; transform: translateX(100px); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-700 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-2xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2">📝 TO DO LIST</h1>
+            <p class="text-purple-100">จัดการงานของคุณอย่างมีประสิทธิภาพ</p>
+        </div>
+
+        <!-- Main App Container -->
+        <div class="bg-white rounded-2xl shadow-2xl p-6 mb-6">
+            <!-- Add Task Section -->
+            <div class="mb-6">
+                <div class="flex gap-3">
+                    <input 
+                        type="text" 
+                        id="taskInput" 
+                        placeholder="เพิ่มงานใหม่..." 
+                        class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:outline-none transition-colors"
+                        onkeypress="handleKeyPress(event)"
+                    >
+                    <button 
+                        onclick="addTask()" 
+                        class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl font-medium transition-colors flex items-center gap-2"
+                    >
+                        ➕ เพิ่ม
+                    </button>
+                </div>
+            </div>
+
+            <!-- Task Counter -->
+            <div class="mb-4 text-center">
+                <span id="taskCounter" class="text-gray-600 font-medium">งานทั้งหมด: 0 รายการ</span>
+            </div>
+
+            <!-- Tasks List -->
+            <div id="tasksList" class="space-y-3 mb-6">
+                <div class="text-center text-gray-400 py-8" id="emptyState">
+                    <div class="text-6xl mb-4">📋</div>
+                    <p class="text-lg">ยังไม่มีงานในรายการ</p>
+                    <p class="text-sm">เพิ่มงานใหม่เพื่อเริ่มต้น</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-3 justify-center">
+                <button 
+                    onclick="clearAllTasks()" 
+                    class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-xl font-medium transition-colors flex items-center gap-2"
+                >
+                    🗑️ ลบทั้งหมด
+                </button>
+                <button 
+                    onclick="exitApp()" 
+                    class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-xl font-medium transition-colors flex items-center gap-2"
+                >
+                    🚪 ออกจากโปรแกรม
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center text-purple-100 text-sm">
+            สร้างด้วย ❤️ เพื่อการจัดการงานที่ดีขึ้น
+        </div>
+    </div>
+
+    <script>
+        let tasks = [];
+        let taskIdCounter = 1;
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                addTask();
+            }
+        }
+
+        function addTask() {
+            const taskInput = document.getElementById('taskInput');
+            const taskText = taskInput.value.trim();
+            
+            if (taskText === '') {
+                alert('กรุณาใส่รายการงานที่ต้องการเพิ่ม');
+                return;
+            }
+
+            const newTask = {
+                id: taskIdCounter++,
+                text: taskText,
+                completed: false,
+                createdAt: new Date().toLocaleString('th-TH')
+            };
+
+            tasks.push(newTask);
+            taskInput.value = '';
+            renderTasks();
+            updateTaskCounter();
+        }
+
+        function deleteTask(taskId) {
+            const taskElement = document.querySelector(`[data-task-id="${taskId}"]`);
+            taskElement.classList.add('slide-out');
+            
+            setTimeout(() => {
+                tasks = tasks.filter(task => task.id !== taskId);
+                renderTasks();
+                updateTaskCounter();
+            }, 300);
+        }
+
+        function toggleTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                renderTasks();
+            }
+        }
+
+        function renderTasks() {
+            const tasksList = document.getElementById('tasksList');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (tasks.length === 0) {
+                tasksList.innerHTML = `
+                    <div class="text-center text-gray-400 py-8" id="emptyState">
+                        <div class="text-6xl mb-4">📋</div>
+                        <p class="text-lg">ยังไม่มีงานในรายการ</p>
+                        <p class="text-sm">เพิ่มงานใหม่เพื่อเริ่มต้น</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const tasksHTML = tasks.map(task => `
+                <div class="bg-gray-50 rounded-xl p-4 flex items-center gap-4 fade-in" data-task-id="${task.id}">
+                    <input 
+                        type="checkbox" 
+                        ${task.completed ? 'checked' : ''} 
+                        onchange="toggleTask(${task.id})"
+                        class="w-5 h-5 text-purple-600 rounded focus:ring-purple-500"
+                    >
+                    <div class="flex-1">
+                        <p class="font-medium ${task.completed ? 'line-through text-gray-500' : 'text-gray-800'}">${task.text}</p>
+                        <p class="text-xs text-gray-400">เพิ่มเมื่อ: ${task.createdAt}</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <span class="text-2xl">${task.completed ? '✅' : '⏳'}</span>
+                        <button 
+                            onclick="deleteTask(${task.id})" 
+                            class="text-red-500 hover:text-red-700 text-xl transition-colors"
+                            title="ลบงาน"
+                        >
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            tasksList.innerHTML = tasksHTML;
+        }
+
+        function updateTaskCounter() {
+            const counter = document.getElementById('taskCounter');
+            const completedTasks = tasks.filter(task => task.completed).length;
+            counter.textContent = `งานทั้งหมด: ${tasks.length} รายการ (เสร็จแล้ว: ${completedTasks})`;
+        }
+
+        function clearAllTasks() {
+            if (tasks.length === 0) {
+                alert('ไม่มีงานให้ลบ');
+                return;
+            }
+            
+            if (confirm('คุณต้องการลบงานทั้งหมดใช่หรือไม่?')) {
+                tasks = [];
+                renderTasks();
+                updateTaskCounter();
+                alert('ลบงานทั้งหมดเรียบร้อยแล้ว');
+            }
+        }
+
+        function exitApp() {
+            if (confirm('คุณต้องการออกจากโปรแกรมใช่หรือไม่?')) {
+                document.body.innerHTML = `
+                    <div class="min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
+                        <div class="text-center text-white">
+                            <div class="text-8xl mb-6">👋</div>
+                            <h1 class="text-4xl font-bold mb-4">ขอบคุณที่ใช้งาน</h1>
+                            <p class="text-xl text-gray-300">TO DO LIST ปิดการทำงานแล้ว</p>
+                            <button 
+                                onclick="location.reload()" 
+                                class="mt-6 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium transition-colors"
+                            >
+                                🔄 เปิดโปรแกรมใหม่
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Initialize app
+        updateTaskCounter();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97dc66ed61c326c5',t:'MTc1NzY0ODYyMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
