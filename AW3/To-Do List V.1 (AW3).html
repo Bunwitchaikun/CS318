@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminal To-Do List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #00ff41;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .terminal {
+            background: #0a0a0a;
+            border: 2px solid #333;
+            border-radius: 8px;
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.3);
+            overflow: hidden;
+        }
+
+        .terminal-header {
+            background: #333;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .terminal-button {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .close { background: #ff5f56; }
+        .minimize { background: #ffbd2e; }
+        .maximize { background: #27ca3f; }
+
+        .terminal-title {
+            margin-left: 10px;
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        .terminal-body {
+            padding: 20px;
+            height: 500px;
+            overflow-y: auto;
+            background: #000;
+        }
+
+        .output-line {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .prompt-line {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .prompt {
+            color: #00ff41;
+            margin-right: 8px;
+        }
+
+        .input-field {
+            background: transparent;
+            border: none;
+            color: #00ff41;
+            font-family: inherit;
+            font-size: inherit;
+            outline: none;
+            flex: 1;
+            caret-color: #00ff41;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 16px;
+            background: #00ff41;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .error {
+            color: #ff6b6b;
+        }
+
+        .success {
+            color: #51cf66;
+        }
+
+        .info {
+            color: #74c0fc;
+        }
+
+        .welcome {
+            color: #ffd43b;
+            margin-bottom: 15px;
+        }
+
+        .task-number {
+            color: #74c0fc;
+        }
+
+        .scrollbar {
+            scrollbar-width: thin;
+            scrollbar-color: #333 #000;
+        }
+
+        .scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .scrollbar::-webkit-scrollbar-track {
+            background: #000;
+        }
+
+        .scrollbar::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="terminal">
+        <div class="terminal-header">
+            <div class="terminal-button close"></div>
+            <div class="terminal-button minimize"></div>
+            <div class="terminal-button maximize"></div>
+            <div class="terminal-title">Terminal To-Do List Manager</div>
+        </div>
+        <div class="terminal-body scrollbar" id="terminal">
+            <div class="output-line welcome">Welcome to Terminal To-Do List Manager!</div>
+            <div class="output-line info">Available commands: add, list, remove, exit</div>
+            <div class="output-line"></div>
+            <div class="prompt-line">
+                <span class="prompt">&gt;</span>
+                <input type="text" class="input-field" id="commandInput" autocomplete="off" spellcheck="false">
+                <span class="cursor" id="cursor"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global tasks list for in-memory storage
+        let tasks = [];
+        
+        const terminal = document.getElementById('terminal');
+        const commandInput = document.getElementById('commandInput');
+        const cursor = document.getElementById('cursor');
+
+        // Focus on input and hide cursor when typing
+        commandInput.addEventListener('focus', () => {
+            cursor.style.display = 'none';
+        });
+
+        commandInput.addEventListener('blur', () => {
+            cursor.style.display = 'inline-block';
+        });
+
+        // Auto-focus on input
+        commandInput.focus();
+
+        // Handle command input
+        commandInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const command = commandInput.value.trim();
+                if (command) {
+                    // Display the command that was entered
+                    addOutputLine(`> ${command}`);
+                    
+                    // Process the command
+                    processCommand(command);
+                    
+                    // Clear input and add new prompt
+                    commandInput.value = '';
+                    addNewPrompt();
+                }
+            }
+        });
+
+        function addOutputLine(text, className = '') {
+            const line = document.createElement('div');
+            line.className = `output-line ${className}`;
+            line.innerHTML = text;
+            
+            // Insert before the current prompt line
+            const promptLine = terminal.querySelector('.prompt-line');
+            terminal.insertBefore(line, promptLine);
+            
+            // Auto-scroll to bottom
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function addNewPrompt() {
+            // Remove current prompt line
+            const currentPrompt = terminal.querySelector('.prompt-line');
+            if (currentPrompt) {
+                currentPrompt.remove();
+            }
+            
+            // Add new prompt line
+            const promptLine = document.createElement('div');
+            promptLine.className = 'prompt-line';
+            promptLine.innerHTML = `
+                <span class="prompt">&gt;</span>
+                <input type="text" class="input-field" id="commandInput" autocomplete="off" spellcheck="false">
+                <span class="cursor" id="cursor"></span>
+            `;
+            
+            terminal.appendChild(promptLine);
+            
+            // Re-attach event listeners to new input
+            const newInput = promptLine.querySelector('.input-field');
+            const newCursor = promptLine.querySelector('.cursor');
+            
+            newInput.addEventListener('focus', () => {
+                newCursor.style.display = 'none';
+            });
+
+            newInput.addEventListener('blur', () => {
+                newCursor.style.display = 'inline-block';
+            });
+
+            newInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const command = newInput.value.trim();
+                    if (command) {
+                        addOutputLine(`> ${command}`);
+                        processCommand(command);
+                        newInput.value = '';
+                        addNewPrompt();
+                    }
+                }
+            });
+            
+            // Focus on new input
+            newInput.focus();
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function processCommand(input) {
+            // Split command and arguments
+            const parts = input.split(' ');
+            const command = parts[0].toLowerCase();
+            const args = parts.slice(1).join(' ');
+
+            switch (command) {
+                case 'add':
+                    handleAdd(args);
+                    break;
+                case 'list':
+                    handleList();
+                    break;
+                case 'remove':
+                    handleRemove(args);
+                    break;
+                case 'exit':
+                    handleExit();
+                    break;
+                default:
+                    handleUnknownCommand();
+            }
+        }
+
+        function handleAdd(taskDescription) {
+            if (!taskDescription.trim()) {
+                addOutputLine('Error: Please provide a task description. Usage: add &lt;task&gt;', 'error');
+                return;
+            }
+            
+            tasks.push(taskDescription);
+            addOutputLine(`Added: "${taskDescription}"`, 'success');
+        }
+
+        function handleList() {
+            if (tasks.length === 0) {
+                addOutputLine('Your to-do list is empty.');
+                return;
+            }
+            
+            addOutputLine('Your To-Do List:');
+            tasks.forEach((task, index) => {
+                addOutputLine(`<span class="task-number">${index + 1}.</span> ${task}`);
+            });
+        }
+
+        function handleRemove(taskNumber) {
+            if (!taskNumber.trim()) {
+                addOutputLine('Error: Please specify the task number to remove. Usage: remove &lt;number&gt;', 'error');
+                return;
+            }
+            
+            let taskIndex;
+            try {
+                taskIndex = parseInt(taskNumber) - 1; // Convert to 0-based index
+                if (isNaN(taskIndex + 1)) {
+                    throw new Error('Not a number');
+                }
+            } catch (error) {
+                addOutputLine('Error: Invalid number. Please provide a valid task number to remove.', 'error');
+                return;
+            }
+            
+            if (taskIndex < 0 || taskIndex >= tasks.length) {
+                addOutputLine(`Error: Task number ${parseInt(taskNumber)} does not exist.`, 'error');
+                return;
+            }
+            
+            const removedTask = tasks.splice(taskIndex, 1)[0];
+            addOutputLine(`Removed: "${removedTask}"`, 'success');
+        }
+
+        function handleExit() {
+            addOutputLine('Goodbye!', 'info');
+            
+            // Remove the prompt line and disable further input
+            setTimeout(() => {
+                const promptLine = terminal.querySelector('.prompt-line');
+                if (promptLine) {
+                    promptLine.remove();
+                }
+                addOutputLine('');
+                addOutputLine('Terminal session ended. Refresh the page to restart.', 'info');
+            }, 500);
+        }
+
+        function handleUnknownCommand() {
+            addOutputLine('Unknown command. Available commands are: add, list, remove, exit.', 'error');
+        }
+
+        // Click anywhere in terminal to focus input
+        terminal.addEventListener('click', () => {
+            const input = terminal.querySelector('.input-field');
+            if (input) {
+                input.focus();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97dc18ad520cd326',t:'MTc1NzY0NTQxNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
