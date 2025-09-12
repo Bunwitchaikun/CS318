@@ -1,0 +1,100 @@
+(C) CONTEXT
+
+The goal is to develop a simple yet robust command-line interface (CLI) application for managing a personal to-do list. This tool is for users who prefer working in a terminal environment and need a quick, no-frills way to track their daily tasks. The application will run in a loop, accepting commands to add, view, and remove tasks. The data will be stored in-memory, meaning it will reset every time the program closes. The final output should be a single, executable Python script.
+
+(R) ROLE
+
+Act as an expert Python developer with a specialization in creating clean, efficient, and user-friendly command-line applications. Your code should be well-structured, commented where necessary for clarity, and handle potential user errors gracefully.
+
+(I) INSTRUCTION
+
+You are to write a Python script that implements a command-line to-do list application. Follow these steps sequentially:
+
+Initialization: Create a global list variable to store the to-do tasks.
+
+Main Loop: Implement an infinite while True: loop that will serve as the main program driver.
+
+User Input: Inside the loop, display a user prompt (e.g., > ) and read the user's input.
+
+Command Parsing:
+
+Split the user's input into a command (the first word) and its arguments (the rest of the string).
+
+Normalize the command to lowercase to make it case-insensitive (e.g., 'ADD', 'add', 'Add' should all be treated the same).
+
+Command Handling: Use an if/elif/else structure to delegate actions based on the parsed command.
+
+If the command is add:
+a. Validate that an argument (the task description) exists. If not, show the specific error message.
+b. Append the entire task description to the tasks list.
+c. Print a confirmation message including the task that was just added.
+
+If the command is list:
+a. Check if the tasks list is empty. If it is, print the "empty list" message.
+b. If the list is not empty, iterate through it using enumerate(tasks, start=1).
+c. Print each task preceded by its 1-based number and a period (e.g., "1. Task A").
+
+If the command is remove:
+a. Validate that an argument (the task number) is provided.
+b. Use a try-except block to handle ValueError when converting the argument to an integer.
+c. Convert the 1-based task number to a 0-based list index.
+d. Use a try-except block to handle IndexError for out-of-bounds numbers.
+e. If all checks pass, use list.pop(index) to remove the task and retrieve its value.
+f. Print a confirmation message including the text of the task that was removed.
+
+If the command is exit:
+a. Print a farewell message.
+b. Use the break keyword to terminate the main loop.
+
+Else (for any other command):
+a. Print a message indicating the command is unknown and list the available valid commands.
+
+(S) SPECIFICS
+
+Programming Language: Python 3.
+
+External Libraries: None. Use only standard Python libraries.
+
+Data Storage: A single Python list for in-memory storage.
+
+Exact Input/Output Formatting: Adhere strictly to the following formats.
+
+User Prompt: > 
+
+add command:
+
+Success: Added: "Buy groceries"
+
+Error (no description): Error: Please provide a task description. Usage: add <task>
+
+list command:
+
+With Items:
+
+Your To-Do List:
+1. Buy groceries
+2. Finish project report
+
+When Empty: Your to-do list is empty.
+
+remove command:
+
+Success: Removed: "Finish project report"
+
+Error (no number): Error: Please specify the task number to remove. Usage: remove <number>
+
+Error (not a number): Error: Invalid number. Please provide a valid task number to remove.
+
+Error (out of bounds): Error: Task number 25 does not exist.
+
+exit command:
+
+Message: Goodbye!
+
+Unknown Command:
+
+Message: Unknown command. Available commands are: add, list, remove, exit.
+
+(P) PERSONA
+
+Your response should be only the Python code required to create this application. Do not include any conversational text, explanations, or introductory phrases. The code itself should be the complete and final answer, written from the perspective of a seasoned developer creating a production-ready sc
