@@ -3,230 +3,560 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TO DO LIST</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Beautiful To-Do List</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap');
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: 'Kanit', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            padding: 20px;
+            animation: gradientShift 10s ease infinite;
         }
-        .fade-in {
-            animation: fadeIn 0.3s ease-in;
+
+        @keyframes gradientShift {
+            0%, 100% { background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); }
+            50% { background: linear-gradient(135deg, #f093fb 0%, #f5576c 50%, #4facfe 100%); }
         }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.2);
         }
-        .slide-out {
-            animation: slideOut 0.3s ease-out forwards;
+
+        .app-header {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
         }
-        @keyframes slideOut {
-            to { opacity: 0; transform: translateX(100px); }
+
+        .app-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .app-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .app-subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+            font-weight: 400;
+            position: relative;
+            z-index: 1;
+        }
+
+        .input-container {
+            padding: 30px;
+            background: rgba(248, 250, 252, 0.8);
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .task-input {
+            width: 100%;
+            padding: 18px 25px;
+            border: 2px solid rgba(102, 126, 234, 0.1);
+            border-radius: 20px;
+            font-size: 1.1rem;
+            outline: none;
+            background: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .task-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1), 0 8px 25px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .add-button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .add-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .add-button:hover::before {
+            left: 100%;
+        }
+
+        .add-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .add-button:active {
+            transform: translateY(-1px);
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: white;
+            margin: 0 30px 25px;
+            padding: 20px 25px;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        .tasks-container {
+            padding: 0 30px 30px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .tasks-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .tasks-container::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+            border-radius: 10px;
+        }
+
+        .tasks-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #64748b;
+        }
+
+        .empty-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            opacity: 0.6;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .empty-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #475569;
+        }
+
+        .empty-text {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .task-item {
+            background: white;
+            border-radius: 18px;
+            padding: 20px 25px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .task-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+            border-color: #667eea;
+        }
+
+        .task-number {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .task-content {
+            flex: 1;
+            font-size: 1.1rem;
+            color: #334155;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .delete-button {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+        }
+
+        .delete-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .clear-all-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+        }
+
+        .clear-all-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(255, 107, 107, 0.4);
+        }
+
+        @media (max-width: 600px) {
+            .app-container {
+                margin: 10px;
+                border-radius: 20px;
+            }
+            
+            .app-header {
+                padding: 30px 20px;
+            }
+            
+            .app-title {
+                font-size: 2.2rem;
+            }
+            
+            .input-container, .tasks-container {
+                padding: 20px;
+            }
+            
+            .stats-bar {
+                margin: 0 20px 20px;
+            }
         }
     </style>
 </head>
-<body class="bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-700 min-h-screen">
-    <div class="container mx-auto px-4 py-8 max-w-2xl">
-        <!-- Header -->
-        <div class="text-center mb-8">
-            <h1 class="text-4xl font-bold text-white mb-2">📝 TO DO LIST</h1>
-            <p class="text-purple-100">จัดการงานของคุณอย่างมีประสิทธิภาพ</p>
+<body>
+    <div class="app-container">
+        <div class="app-header">
+            <h1 class="app-title">🌟 My Tasks</h1>
+            <p class="app-subtitle">จัดการงานอย่างสวยงาม</p>
         </div>
-
-        <!-- Main App Container -->
-        <div class="bg-white rounded-2xl shadow-2xl p-6 mb-6">
-            <!-- Add Task Section -->
-            <div class="mb-6">
-                <div class="flex gap-3">
-                    <input 
-                        type="text" 
-                        id="taskInput" 
-                        placeholder="เพิ่มงานใหม่..." 
-                        class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:outline-none transition-colors"
-                        onkeypress="handleKeyPress(event)"
-                    >
-                    <button 
-                        onclick="addTask()" 
-                        class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl font-medium transition-colors flex items-center gap-2"
-                    >
-                        ➕ เพิ่ม
-                    </button>
-                </div>
+        
+        <div class="input-container">
+            <div class="input-wrapper">
+                <input type="text" class="task-input" id="taskInput" placeholder="เพิ่มงานใหม่ของคุณ..." maxlength="120">
             </div>
-
-            <!-- Task Counter -->
-            <div class="mb-4 text-center">
-                <span id="taskCounter" class="text-gray-600 font-medium">งานทั้งหมด: 0 รายการ</span>
+            <button class="add-button" onclick="addTask()">
+                ✨ เพิ่มงาน
+            </button>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number" id="totalTasks">0</div>
+                <div class="stat-label">งานทั้งหมด</div>
             </div>
-
-            <!-- Tasks List -->
-            <div id="tasksList" class="space-y-3 mb-6">
-                <div class="text-center text-gray-400 py-8" id="emptyState">
-                    <div class="text-6xl mb-4">📋</div>
-                    <p class="text-lg">ยังไม่มีงานในรายการ</p>
-                    <p class="text-sm">เพิ่มงานใหม่เพื่อเริ่มต้น</p>
-                </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="flex gap-3 justify-center">
-                <button 
-                    onclick="clearAllTasks()" 
-                    class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-xl font-medium transition-colors flex items-center gap-2"
-                >
-                    🗑️ ลบทั้งหมด
-                </button>
-                <button 
-                    onclick="exitApp()" 
-                    class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-xl font-medium transition-colors flex items-center gap-2"
-                >
-                    🚪 ออกจากโปรแกรม
-                </button>
+            <div class="stat-item">
+                <div class="stat-number" id="currentTime"></div>
+                <div class="stat-label">เวลาปัจจุบัน</div>
             </div>
         </div>
-
-        <!-- Footer -->
-        <div class="text-center text-purple-100 text-sm">
-            สร้างด้วย ❤️ เพื่อการจัดการงานที่ดีขึ้น
+        
+        <div class="tasks-container" id="tasksContainer">
+            <div class="empty-state">
+                <div class="empty-icon">📋</div>
+                <h3 class="empty-title">ยังไม่มีงานในรายการ</h3>
+                <p class="empty-text">เริ่มต้นเพิ่มงานแรกของคุณเลย!</p>
+            </div>
+        </div>
+        
+        <div style="padding: 0 30px 30px;">
+            <button class="clear-all-button" id="clearAllBtn" onclick="clearAllTasks()" style="display: none;">
+                🗑️ ลบงานทั้งหมด
+            </button>
         </div>
     </div>
 
     <script>
         let tasks = [];
-        let taskIdCounter = 1;
-
-        function handleKeyPress(event) {
-            if (event.key === 'Enter') {
+        
+        // อัพเดทเวลาปัจจุบัน
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('th-TH', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            document.getElementById('currentTime').textContent = timeString;
+        }
+        
+        // อัพเดทเวลาทุกวินาที
+        setInterval(updateTime, 1000);
+        updateTime();
+        
+        // Event listener สำหรับ Enter key
+        document.getElementById('taskInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
                 addTask();
             }
-        }
-
+        });
+        
         function addTask() {
-            const taskInput = document.getElementById('taskInput');
-            const taskText = taskInput.value.trim();
+            const input = document.getElementById('taskInput');
+            const taskText = input.value.trim();
             
             if (taskText === '') {
-                alert('กรุณาใส่รายการงานที่ต้องการเพิ่ม');
+                // เอฟเฟกต์เตือนเมื่อไม่ได้กรอกข้อมูล
+                input.style.borderColor = '#ff6b6b';
+                input.style.boxShadow = '0 0 0 4px rgba(255, 107, 107, 0.2)';
+                input.focus();
+                
+                setTimeout(() => {
+                    input.style.borderColor = 'rgba(102, 126, 234, 0.1)';
+                    input.style.boxShadow = '0 4px 15px rgba(0,0,0,0.05)';
+                }, 1500);
                 return;
             }
-
-            const newTask = {
-                id: taskIdCounter++,
-                text: taskText,
-                completed: false,
-                createdAt: new Date().toLocaleString('th-TH')
-            };
-
-            tasks.push(newTask);
-            taskInput.value = '';
-            renderTasks();
-            updateTaskCounter();
-        }
-
-        function deleteTask(taskId) {
-            const taskElement = document.querySelector(`[data-task-id="${taskId}"]`);
-            taskElement.classList.add('slide-out');
+            
+            // เพิ่มงานใหม่
+            tasks.push(taskText);
+            input.value = '';
+            
+            // เอฟเฟกต์เมื่อเพิ่มสำเร็จ
+            input.style.borderColor = '#10b981';
+            input.style.boxShadow = '0 0 0 4px rgba(16, 185, 129, 0.2)';
             
             setTimeout(() => {
-                tasks = tasks.filter(task => task.id !== taskId);
-                renderTasks();
-                updateTaskCounter();
-            }, 300);
+                input.style.borderColor = 'rgba(102, 126, 234, 0.1)';
+                input.style.boxShadow = '0 4px 15px rgba(0,0,0,0.05)';
+                input.focus();
+            }, 1000);
+            
+            renderTasks();
+            updateStats();
         }
-
-        function toggleTask(taskId) {
-            const task = tasks.find(t => t.id === taskId);
-            if (task) {
-                task.completed = !task.completed;
-                renderTasks();
+        
+        function removeTask(index) {
+            const taskElement = document.querySelector(`[data-task-index="${index}"]`);
+            
+            if (taskElement) {
+                // เอฟเฟกต์การลบ
+                taskElement.style.transform = 'translateX(100%) scale(0.8)';
+                taskElement.style.opacity = '0';
+                
+                setTimeout(() => {
+                    tasks.splice(index, 1);
+                    renderTasks();
+                    updateStats();
+                }, 300);
             }
         }
-
+        
+        function clearAllTasks() {
+            if (tasks.length === 0) return;
+            
+            if (confirm('🗑️ คุณต้องการลบงานทั้งหมดใช่หรือไม่?')) {
+                // เอฟเฟกต์การลบทั้งหมด
+                const taskElements = document.querySelectorAll('.task-item');
+                taskElements.forEach((element, index) => {
+                    setTimeout(() => {
+                        element.style.transform = 'translateX(-100%) scale(0.8)';
+                        element.style.opacity = '0';
+                    }, index * 100);
+                });
+                
+                setTimeout(() => {
+                    tasks = [];
+                    renderTasks();
+                    updateStats();
+                }, taskElements.length * 100 + 300);
+            }
+        }
+        
         function renderTasks() {
-            const tasksList = document.getElementById('tasksList');
-            const emptyState = document.getElementById('emptyState');
+            const container = document.getElementById('tasksContainer');
             
             if (tasks.length === 0) {
-                tasksList.innerHTML = `
-                    <div class="text-center text-gray-400 py-8" id="emptyState">
-                        <div class="text-6xl mb-4">📋</div>
-                        <p class="text-lg">ยังไม่มีงานในรายการ</p>
-                        <p class="text-sm">เพิ่มงานใหม่เพื่อเริ่มต้น</p>
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <h3 class="empty-title">ยังไม่มีงานในรายการ</h3>
+                        <p class="empty-text">เริ่มต้นเพิ่มงานแรกของคุณเลย!</p>
                     </div>
                 `;
+                document.getElementById('clearAllBtn').style.display = 'none';
                 return;
             }
-
-            const tasksHTML = tasks.map(task => `
-                <div class="bg-gray-50 rounded-xl p-4 flex items-center gap-4 fade-in" data-task-id="${task.id}">
-                    <input 
-                        type="checkbox" 
-                        ${task.completed ? 'checked' : ''} 
-                        onchange="toggleTask(${task.id})"
-                        class="w-5 h-5 text-purple-600 rounded focus:ring-purple-500"
-                    >
-                    <div class="flex-1">
-                        <p class="font-medium ${task.completed ? 'line-through text-gray-500' : 'text-gray-800'}">${task.text}</p>
-                        <p class="text-xs text-gray-400">เพิ่มเมื่อ: ${task.createdAt}</p>
-                    </div>
-                    <div class="flex gap-2">
-                        <span class="text-2xl">${task.completed ? '✅' : '⏳'}</span>
-                        <button 
-                            onclick="deleteTask(${task.id})" 
-                            class="text-red-500 hover:text-red-700 text-xl transition-colors"
-                            title="ลบงาน"
-                        >
-                            🗑️
-                        </button>
-                    </div>
+            
+            container.innerHTML = tasks.map((task, index) => `
+                <div class="task-item" data-task-index="${index}">
+                    <div class="task-number">${index + 1}</div>
+                    <div class="task-content">${task}</div>
+                    <button class="delete-button" onclick="removeTask(${index})" title="ลบงาน">
+                        ×
+                    </button>
                 </div>
             `).join('');
-
-            tasksList.innerHTML = tasksHTML;
-        }
-
-        function updateTaskCounter() {
-            const counter = document.getElementById('taskCounter');
-            const completedTasks = tasks.filter(task => task.completed).length;
-            counter.textContent = `งานทั้งหมด: ${tasks.length} รายการ (เสร็จแล้ว: ${completedTasks})`;
-        }
-
-        function clearAllTasks() {
-            if (tasks.length === 0) {
-                alert('ไม่มีงานให้ลบ');
-                return;
-            }
             
-            if (confirm('คุณต้องการลบงานทั้งหมดใช่หรือไม่?')) {
-                tasks = [];
-                renderTasks();
-                updateTaskCounter();
-                alert('ลบงานทั้งหมดเรียบร้อยแล้ว');
-            }
+            document.getElementById('clearAllBtn').style.display = 'block';
         }
-
-        function exitApp() {
-            if (confirm('คุณต้องการออกจากโปรแกรมใช่หรือไม่?')) {
-                document.body.innerHTML = `
-                    <div class="min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
-                        <div class="text-center text-white">
-                            <div class="text-8xl mb-6">👋</div>
-                            <h1 class="text-4xl font-bold mb-4">ขอบคุณที่ใช้งาน</h1>
-                            <p class="text-xl text-gray-300">TO DO LIST ปิดการทำงานแล้ว</p>
-                            <button 
-                                onclick="location.reload()" 
-                                class="mt-6 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium transition-colors"
-                            >
-                                🔄 เปิดโปรแกรมใหม่
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }
+        
+        function updateStats() {
+            document.getElementById('totalTasks').textContent = tasks.length;
         }
-
-        // Initialize app
-        updateTaskCounter();
+        
+        // โฟกัสที่ input เมื่อโหลดหน้า
+        window.addEventListener('load', () => {
+            document.getElementById('taskInput').focus();
+        });
+        
+        // เอฟเฟกต์พิเศษเมื่อคลิกที่หน้าจอ
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('task-input')) return;
+            
+            // สร้างเอฟเฟกต์ ripple
+            const ripple = document.createElement('div');
+            ripple.style.position = 'fixed';
+            ripple.style.borderRadius = '50%';
+            ripple.style.background = 'rgba(102, 126, 234, 0.3)';
+            ripple.style.transform = 'scale(0)';
+            ripple.style.animation = 'ripple 0.6s linear';
+            ripple.style.left = (e.clientX - 25) + 'px';
+            ripple.style.top = (e.clientY - 25) + 'px';
+            ripple.style.width = '50px';
+            ripple.style.height = '50px';
+            ripple.style.pointerEvents = 'none';
+            ripple.style.zIndex = '9999';
+            
+            document.body.appendChild(ripple);
+            
+            setTimeout(() => {
+                document.body.removeChild(ripple);
+            }, 600);
+        });
+        
+        // เพิ่ม CSS animation สำหรับ ripple effect
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
     </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97dc66ed61c326c5',t:'MTc1NzY0ODYyMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97dc2139c4d9d326',t:'MTc1NzY0NTc2Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
